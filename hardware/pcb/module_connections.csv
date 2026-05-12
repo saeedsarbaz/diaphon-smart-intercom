@@ -1,0 +1,15 @@
+Function,ESP32 GPIO,Module/Connector,Direction,Notes
+Ring optocoupler output,GPIO4,Optocoupler OUT,input,Active LOW with INPUT_PULLUP
+Relay input,GPIO5,Relay IN,output,Default firmware assumes active LOW relay
+Buzzer,GPIO6,Passive buzzer,output,Short chime on ring/test
+Door reed switch,GPIO7,Reed module DO,input,Optional active LOW
+MPU6050 SDA,GPIO9,MPU6050 SDA,I2C,Optional motion/tamper
+MPU6050 SCL,GPIO10,MPU6050 SCL,I2C,Optional motion/tamper
+WiFi LED,GPIO11,LED output,output,ON when home WiFi connected
+Ring LED,GPIO12,LED output,output,Holds after ring detection
+Microphone DO,GPIO13,Sound sensor DO,input,Optional active LOW
+DS18B20 data,GPIO14,One-wire bus,bidirectional,Optional temperature sensor
+Door-open COM,N/A,Relay COM,contact,To building open terminal A
+Door-open NO,N/A,Relay NO,contact,To building open terminal B
+Door-open NC,N/A,Relay NC,contact,Leave unconnected
+

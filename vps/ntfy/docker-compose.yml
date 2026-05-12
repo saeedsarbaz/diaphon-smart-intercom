@@ -1,0 +1,11 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: diaphon-ntfy
+    restart: unless-stopped
+    command: serve
+    volumes:
+      - ./server.yml:/etc/ntfy/server.yml:ro
+      - ./data:/var/lib/ntfy
+    ports:
+      - "127.0.0.1:8093:80"

@@ -1,0 +1,202 @@
+{
+    "name":  "Diaphon Remote Open - Safe Polling",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "GET",
+                                         "path":  "diaphon_open_request",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "2b48f5ef-d4fd-4bb1-9440-a5db97658294",
+                      "name":  "iPhone Open Request",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2,
+                      "position":  [
+                                       0,
+                                       -160
+                                   ],
+                      "webhookId":  "diaphon_open_request"
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "diaphon_open_request_http",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "0f25d7bd-7a33-4eaa-8e7c-8d82cebd1d2f",
+                      "name":  "iPhone Open Request HTTP",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2,
+                      "position":  [
+                                       0,
+                                       -300
+                                   ],
+                      "webhookId":  "diaphon_open_request_http"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const OPEN_ACTION_TOKEN = \u0027CHANGE_ME_DIAPHON_TOKEN\u0027;\n\nconst headers = $json.headers || {};\nconst query = $json.query || {};\nconst body = $json.body || {};\nconst token = query.token || body.token || headers[\u0027x-open-token\u0027] || headers[\u0027X-Open-Token\u0027] || \u0027\u0027;\n\n\nif (token !== OPEN_ACTION_TOKEN) {\n  return [{ json: { ok: false, statusCode: 401, error: \u0027unauthorized\u0027 } }];\n}\n\nconst data = $getWorkflowStaticData(\u0027global\u0027);\nconst now = Date.now();\nconst ttlMs = 15000;\nconst nonce = `${now}-${Math.random().toString(16).slice(2)}`;\n\ndata.pendingCommand = {\n  command: \u0027open\u0027,\n  nonce,\n  source: \u0027ntfy_action\u0027,\n  createdAt: now,\n  expiresAt: now + ttlMs\n};\n\nreturn [{\n  json: {\n    ok: true,\n    statusCode: 200,\n    queued: \u0027open\u0027,\n    nonce,\n    expires_in_ms: ttlMs\n  }\n}];"
+                                     },
+                      "id":  "d1441ed8-a450-43fb-b2a3-7373b172db79",
+                      "name":  "Queue Short-Lived Open Command",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       280,
+                                       -160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "json",
+                                         "responseBody":  "={{$json}}",
+                                         "options":  {
+                                                         "responseCode":  "={{$json.statusCode || 200}}"
+                                                     }
+                                     },
+                      "id":  "29bb03a4-f09d-42d6-9473-6a2219f0a967",
+                      "name":  "Respond Open Queued",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       560,
+                                       -160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "GET",
+                                         "path":  "diaphon_command_poll",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "b64b91b4-092c-43f6-8eb1-64f87b91d4b6",
+                      "name":  "ESP32 Command Poll",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2,
+                      "position":  [
+                                       0,
+                                       160
+                                   ],
+                      "webhookId":  "diaphon_command_poll"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const COMMAND_POLL_TOKEN = \u0027CHANGE_ME_DIAPHON_TOKEN\u0027;\n\nconst headers = $json.headers || {};\nconst query = $json.query || {};\nconst gotToken = headers[\u0027x-diaphon-token\u0027] || headers[\u0027X-Diaphon-Token\u0027] || query.token || \u0027\u0027;\n\n\nif (gotToken !== COMMAND_POLL_TOKEN) {\n  return [{ json: { ok: false, statusCode: 401, command: \u0027none\u0027, error: \u0027unauthorized\u0027 } }];\n}\n\nconst data = $getWorkflowStaticData(\u0027global\u0027);\nconst now = Date.now();\nconst pending = data.pendingCommand;\n\nif (!pending) {\n  return [{ json: { ok: true, statusCode: 200, command: \u0027none\u0027 } }];\n}\n\nif (!pending.expiresAt || pending.expiresAt \u003c now) {\n  delete data.pendingCommand;\n  return [{ json: { ok: true, statusCode: 200, command: \u0027none\u0027, expired: true } }];\n}\n\ndelete data.pendingCommand;\n\nreturn [{\n  json: {\n    ok: true,\n    statusCode: 200,\n    command: pending.command,\n    nonce: pending.nonce,\n    created_at: pending.createdAt,\n    expires_at: pending.expiresAt\n  }\n}];"
+                                     },
+                      "id":  "c542af3c-2624-41aa-a5f7-4b306530388f",
+                      "name":  "Return And Consume Command",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       280,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "json",
+                                         "responseBody":  "={{$json}}",
+                                         "options":  {
+                                                         "responseCode":  "={{$json.statusCode || 200}}"
+                                                     }
+                                     },
+                      "id":  "5eea4d6e-8141-410e-87eb-73d53043f721",
+                      "name":  "Respond Command Poll",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       560,
+                                       160
+                                   ]
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "iPhone Open Request":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Queue Short-Lived Open Command",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "iPhone Open Request HTTP":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Queue Short-Lived Open Command",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Queue Short-Lived Open Command":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Respond Open Queued",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                        "ESP32 Command Poll":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Return And Consume Command",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Return And Consume Command":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Respond Command Poll",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1"
+                 },
+    "versionId":  "58d6f835-eb6d-48fb-8898-f986d1b2f91e",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             },
+    "id":  "diaphon-remote-open-safe-polling",
+    "tags":  [
+                 {
+                     "name":  "diaphon"
+                 },
+                 {
+                     "name":  "remote-open"
+                 },
+                 {
+                     "name":  "safe-polling"
+                 }
+             ]
+}

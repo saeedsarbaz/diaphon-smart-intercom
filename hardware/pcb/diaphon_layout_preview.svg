@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260mm" height="190mm" viewBox="0 0 260 190">
+  <rect width="260" height="190" fill="#f7f7f3"/>
+  <style>
+    text { font: 3.8px Arial, sans-serif; fill: #222; }
+    .tiny { font-size: 3.1px; }
+    .dim { fill: #666; }
+    .box { fill: #d9dde4; stroke: #1d2430; stroke-width: 0.8; }
+    .inner { fill: #eef0f4; stroke: #697386; stroke-width: 0.35; stroke-dasharray: 2 1.5; }
+    .pcb { fill: #78a870; fill-opacity: 0.45; stroke: #1d5b2b; stroke-width: 0.6; }
+    .zone-usb { fill: #2f74ff; fill-opacity: 0.35; stroke: #184dba; stroke-width: 0.35; }
+    .zone-term { fill: #f7b733; fill-opacity: 0.45; stroke: #a96d00; stroke-width: 0.35; }
+    .zone-buzzer { fill: #e94141; fill-opacity: 0.4; stroke: #a21717; stroke-width: 0.35; }
+    .zone-led { fill: #21bf64; fill-opacity: 0.42; stroke: #087d38; stroke-width: 0.35; }
+    .hole { fill: #fff; stroke: #111; stroke-width: 0.35; }
+    .wallhole { fill: #fff; stroke: #8a1e1e; stroke-width: 0.5; }
+    .cutout { fill: #fff; stroke: #111; stroke-width: 0.45; }
+    .top-panel { fill: #ffffff; fill-opacity: 0.45; stroke: #4a5363; stroke-width: 0.55; stroke-dasharray: 2 1; }
+  </style>
+
+  <!-- Model origin at top-left. 1 SVG unit = 1 mm. -->
+  <g transform="translate(20 25)">
+    <!-- outer enclosure: 186 x 120 mm -->
+    <rect class="box" x="0" y="0" width="186" height="120" rx="2"/>
+    <rect class="inner" x="3" y="3" width="180" height="114"/>
+
+    <!-- PCB: x=13 y=15, 150 x 90 mm -->
+    <rect class="pcb" x="13" y="15" width="150" height="90"/>
+
+    <!-- PCB mounting holes, center offset 3.5 mm from PCB edge -->
+    <circle class="hole" cx="16.5" cy="18.5" r="1.5"/>
+    <circle class="hole" cx="159.5" cy="18.5" r="1.5"/>
+    <circle class="hole" cx="16.5" cy="101.5" r="1.5"/>
+    <circle class="hole" cx="159.5" cy="101.5" r="1.5"/>
+
+    <!-- Wall mounting keyholes in side strips, not under PCB -->
+    <path class="wallhole" d="M 15.9 54 L 20.1 54 L 20.1 66 L 15.9 66 Z"/>
+    <circle class="wallhole" cx="18" cy="54" r="2.1"/>
+    <circle class="wallhole" cx="18" cy="66" r="4.5"/>
+    <path class="wallhole" d="M 165.9 54 L 170.1 54 L 170.1 66 L 165.9 66 Z"/>
+    <circle class="wallhole" cx="168" cy="54" r="2.1"/>
+    <circle class="wallhole" cx="168" cy="66" r="4.5"/>
+
+    <!-- Zones from latest measurements -->
+    <rect class="zone-usb" x="28" y="90" width="28" height="15"/>
+    <rect class="zone-term" x="62" y="87" width="51" height="18"/>
+    <rect class="zone-buzzer" x="83" y="45" width="15" height="10"/>
+    <rect class="zone-led" x="23" y="20" width="25" height="10"/>
+
+    <!-- Side cutouts -->
+    <rect class="cutout" x="23" y="116.5" width="38" height="6"/>
+    <text x="24" y="115" class="tiny">USB-C top cutout</text>
+    <rect class="cutout" x="56.5" y="116.5" width="61" height="6"/>
+    <text x="58" y="115" class="tiny">diaphone inputs top cutout</text>
+    <rect class="cutout" x="183.5" y="72" width="5" height="38"/>
+    <text x="189" y="92" class="tiny">side wire opening</text>
+
+    <!-- Unified top/lid service panel: LEDs + heat sensor vents + buzzer holes -->
+    <rect class="top-panel" x="18" y="15" width="85" height="35" rx="2"/>
+    <circle class="cutout" cx="29" cy="25" r="2.6"/>
+    <circle class="cutout" cx="41" cy="25" r="2.6"/>
+    <text x="23" y="14" class="tiny">top LED / heat / buzzer panel</text>
+    <circle class="cutout" cx="62" cy="22" r="1"/>
+    <circle class="cutout" cx="68" cy="22" r="1"/>
+    <circle class="cutout" cx="62" cy="28" r="1"/>
+    <circle class="cutout" cx="68" cy="28" r="1"/>
+    <g>
+      <circle class="cutout" cx="80.5" cy="45" r="1.1"/>
+      <circle class="cutout" cx="85.5" cy="45" r="1.1"/>
+      <circle class="cutout" cx="90.5" cy="45" r="1.1"/>
+      <circle class="cutout" cx="95.5" cy="45" r="1.1"/>
+      <circle class="cutout" cx="100.5" cy="45" r="1.1"/>
+      <circle class="cutout" cx="80.5" cy="50" r="1.1"/>
+      <circle class="cutout" cx="85.5" cy="50" r="1.1"/>
+      <circle class="cutout" cx="90.5" cy="50" r="1.1"/>
+      <circle class="cutout" cx="95.5" cy="50" r="1.1"/>
+      <circle class="cutout" cx="100.5" cy="50" r="1.1"/>
+      <circle class="cutout" cx="80.5" cy="55" r="1.1"/>
+      <circle class="cutout" cx="85.5" cy="55" r="1.1"/>
+      <circle class="cutout" cx="90.5" cy="55" r="1.1"/>
+      <circle class="cutout" cx="95.5" cy="55" r="1.1"/>
+      <circle class="cutout" cx="100.5" cy="55" r="1.1"/>
+    </g>
+    <text x="81" y="43" class="tiny">buzzer holes on lid</text>
+
+    <!-- Labels -->
+    <text x="5" y="128">Outer box 186 x 120 mm top view. Inside 180 x 114 mm. PCB 150 x 90 mm.</text>
+    <text x="5" y="134" class="dim">Wall keyholes are in the left/right side strips, outside the PCB area.</text>
+    <text x="28" y="108" class="tiny">USB zone x15-43</text>
+    <text x="64" y="108" class="tiny">diaphone inputs x49-100</text>
+    <text x="83" y="43" class="tiny">buzzer</text>
+    <text x="23" y="18" class="tiny">LED / heat zone</text>
+
+    <!-- Direction markers -->
+    <text x="0" y="-9">FRONT side - no LED/buzzer holes</text>
+    <text x="70" y="124">TOP / USB + terminal side</text>
+    <text x="190" y="10">RIGHT side</text>
+  </g>
+
+  <text x="20" y="12">Diaphon enclosure layout preview - open this SVG in browser</text>
+  <text x="20" y="18" class="dim">This is a checking drawing, not the printable model. Printable model is diaphon_box.scad.</text>
+</svg>

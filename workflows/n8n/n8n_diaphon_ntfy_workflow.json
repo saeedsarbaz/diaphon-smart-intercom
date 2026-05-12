@@ -1,0 +1,147 @@
+{
+    "name":  "Diaphon ESP32 Events - ntfy",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "diaphon_event",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "72d917d2-bd7b-40d2-bd7e-d14c3abf8ad7",
+                      "name":  "ESP32 Diaphon Webhook",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2,
+                      "position":  [
+                                       0,
+                                       0
+                                   ],
+                      "webhookId":  "diaphon_event"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const expectedToken = \u0027CHANGE_ME_DIAPHON_TOKEN\u0027;\nconst NTFY_TOPIC = \u0027diaphon-alerts\u0027;\nconst headers = $json.headers || {};\nconst gotToken = headers[\u0027x-diaphon-token\u0027] || headers[\u0027X-Diaphon-Token\u0027] || \u0027\u0027;\nif (expectedToken \u0026\u0026 gotToken !== expectedToken) {\n  throw new Error(\u0027Unauthorized Diaphon webhook token\u0027);\n}\n\nconst body = $json.body || $json;\nconst event = body.event || \u0027unknown\u0027;\nconst ringCount = body.ring_count ?? 0;\nconst unlockCount = body.unlock_count ?? 0;\nconst tamperCount = body.tamper_count ?? 0;\nconst motionScore = body.motion_score ?? 0;\nconst temp = body.temperature_c;\nconst lastEvent = body.last_event || \u0027\u0027;\n\nlet title = \u0027Diaphon\u0027;\nlet message = `Event: ${event}`;\nlet priority = 3;\nlet tags = [\u0027information_source\u0027];\n\nif (event === \u0027ring\u0027) {\n  title = \u0027Diaphon: Ringing\u0027;\n  message = `Someone is ringing. Rings: ${ringCount}`;\n  priority = 5;\n  tags = [\u0027bell\u0027, \u0027warning\u0027];\n} else if (event === \u0027unlock\u0027) {\n  title = \u0027Diaphon: Door Opened\u0027;\n  message = `Unlock pulse sent. Unlocks: ${unlockCount}`;\n  priority = 3;\n  tags = [\u0027unlock\u0027];\n} else if (event === \u0027tamper\u0027) {\n  title = \u0027Diaphon: Movement\u0027;\n  message = `Movement/tamper detected. Score: ${motionScore}. Count: ${tamperCount}`;\n  priority = 5;\n  tags = [\u0027warning\u0027];\n} else if (event === \u0027fault\u0027) {\n  title = \u0027Diaphon: Fault\u0027;\n  message = lastEvent || \u0027Device fault reported.\u0027;\n  priority = 5;\n  tags = [\u0027warning\u0027];\n} else if (event === \u0027sound\u0027) {\n  title = \u0027Diaphon: Sound\u0027;\n  message = \u0027Sound sensor triggered.\u0027;\n  priority = 3;\n  tags = [\u0027loud_sound\u0027];\n} else if (event === \u0027test\u0027) {\n  title = \u0027Diaphon: Test\u0027;\n  message = \u0027ESP32 -\u003e n8n -\u003e ntfy test is working.\u0027;\n  priority = 3;\n  tags = [\u0027white_check_mark\u0027];\n}\n\nif (temp !== null \u0026\u0026 temp !== undefined) {\n  message += `\\nTemp: ${temp} C`;\n}\nif (lastEvent) {\n  message += `\\nLast: ${lastEvent}`;\n}\n\nconst openUrl = \u0027https://YOUR_N8N_DOMAIN/webhook/diaphon_open_request_http?token=CHANGE_ME_DIAPHON_TOKEN\u0027;\nconst actions = event === \u0027ring\u0027 ? [\n  {\n    action: \u0027http\u0027,\n    label: \u0027Open Door\u0027,\n    url: openUrl,\n    method: \u0027POST\u0027,\n    body: \u0027open\u0027,\n    clear: true\n  }\n] : [];\n\nreturn [{\n  json: {\n    topic: NTFY_TOPIC,\n    event,\n    title,\n    message,\n    priority,\n    tags,\n    actions,\n    raw: body,\n    received_at: new Date().toISOString()\n  }\n}];"
+                                     },
+                      "id":  "f45e6282-0e17-4ccb-b997-c7c8809afe28",
+                      "name":  "Format ntfy Notification",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       260,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://YOUR_NTFY_DOMAIN",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Authorization",
+                                                                                         "value":  "Basic REPLACE_WITH_BASE64_USER_PASS"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "contentType":  "raw",
+                                         "rawContentType":  "application/json",
+                                         "body":  "={{ JSON.stringify({ topic: $json.topic, title: $json.title, message: $json.message, priority: $json.priority, tags: $json.tags, actions: $json.actions }) }}",
+                                         "options":  {
+                                                         "timeout":  5000
+                                                     }
+                                     },
+                      "id":  "49687736-c489-4267-b7c9-bdf32191f7c4",
+                      "name":  "Send iPhone Push - ntfy",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       540,
+                                       0
+                                   ],
+                      "continueOnFail":  false
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "json",
+                                         "responseBody":  "={{ { ok: true, event: $(\u0027Format ntfy Notification\u0027).item.json.event, sent_to_ntfy: !$json.error, received_at: $(\u0027Format ntfy Notification\u0027).item.json.received_at } }}",
+                                         "options":  {
+                                                         "responseCode":  200
+                                                     }
+                                     },
+                      "id":  "6563c7b8-42b5-4e7e-84bb-0d2cf745ef18",
+                      "name":  "Respond OK",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       820,
+                                       0
+                                   ]
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "ESP32 Diaphon Webhook":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Format ntfy Notification",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Format ntfy Notification":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Send iPhone Push - ntfy",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Send iPhone Push - ntfy":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Respond OK",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1"
+                 },
+    "versionId":  "5ebe9a8f-74e8-40a1-a449-8d2381d8996d",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             },
+    "id":  "diaphon-esp32-events-ntfy",
+    "tags":  [
+                 {
+                     "name":  "diaphon"
+                 },
+                 {
+                     "name":  "esp32"
+                 },
+                 {
+                     "name":  "ntfy"
+                 }
+             ]
+}

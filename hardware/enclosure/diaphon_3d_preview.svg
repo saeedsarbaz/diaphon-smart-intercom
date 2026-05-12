@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260mm" height="180mm" viewBox="0 0 260 180">
+  <rect width="260" height="180" fill="#f7f7f3"/>
+  <style>
+    text { font: 4px Arial, sans-serif; fill: #1f2630; }
+    .tiny { font-size: 3.2px; }
+    .top { fill: #dfe4ec; stroke: #1d2430; stroke-width: 0.8; }
+    .front { fill: #c3cad6; stroke: #1d2430; stroke-width: 0.8; }
+    .side { fill: #b2bbc9; stroke: #1d2430; stroke-width: 0.8; }
+    .panel { fill: #f4f6fa; stroke: #4d5868; stroke-width: 0.6; stroke-dasharray: 2 1; }
+    .hole { fill: #fff; stroke: #111; stroke-width: 0.35; }
+    .cut { fill: #fff; stroke: #111; stroke-width: 0.45; }
+    .red { stroke: #9b1d1d; }
+  </style>
+
+  <text x="18" y="14">Diaphon enclosure 3D check preview</text>
+  <text class="tiny" x="18" y="20">Approximate drawing. Printable CAD is enclosure/diaphon_box.scad.</text>
+
+  <!-- Isometric-ish box -->
+  <g transform="translate(34 35)">
+    <!-- top face -->
+    <polygon class="top" points="32,0 175,0 205,26 62,26"/>
+    <!-- front face -->
+    <polygon class="front" points="62,26 205,26 205,82 62,82"/>
+    <!-- right face -->
+    <polygon class="side" points="205,26 175,0 175,56 205,82"/>
+
+    <!-- lid service panel on top surface -->
+    <polygon class="panel" points="50,8 123,8 145,20 72,20"/>
+    <text class="tiny" x="60" y="7">upper/lid service panel</text>
+
+    <!-- LEDs on top panel -->
+    <ellipse class="hole" cx="66" cy="14" rx="3.0" ry="1.7"/>
+    <ellipse class="hole" cx="78" cy="14" rx="3.0" ry="1.7"/>
+    <text class="tiny" x="56" y="27">WiFi / Ring LEDs</text>
+
+    <!-- heat sensor vents on top panel -->
+    <ellipse class="hole" cx="101" cy="12" rx="1.2" ry="0.75"/>
+    <ellipse class="hole" cx="107" cy="12" rx="1.2" ry="0.75"/>
+    <ellipse class="hole" cx="101" cy="17" rx="1.2" ry="0.75"/>
+    <ellipse class="hole" cx="107" cy="17" rx="1.2" ry="0.75"/>
+    <text class="tiny" x="98" y="27">heat vent</text>
+
+    <!-- buzzer holes on top panel -->
+    <g>
+      <ellipse class="hole" cx="117" cy="13" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="122" cy="13" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="127" cy="13" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="132" cy="13" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="137" cy="13" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="117" cy="17" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="122" cy="17" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="127" cy="17" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="132" cy="17" rx="1.2" ry="0.75"/>
+      <ellipse class="hole" cx="137" cy="17" rx="1.2" ry="0.75"/>
+    </g>
+    <text class="tiny" x="118" y="27">buzzer</text>
+
+    <!-- top/back wall cutouts -->
+    <rect class="cut" x="78" y="23" width="24" height="5"/>
+    <text class="tiny" x="76" y="33">USB-C</text>
+    <rect class="cut" x="108" y="23" width="42" height="5"/>
+    <text class="tiny" x="110" y="33">diaphone inputs</text>
+
+    <!-- right side wire opening -->
+    <polygon class="cut" points="202,45 187,34 187,53 202,65"/>
+    <text class="tiny" x="205" y="55">side wire opening</text>
+
+    <!-- front face deliberately clean -->
+    <text class="tiny" x="82" y="62">front side has no LED/buzzer holes</text>
+
+    <!-- wall keyholes shown as callout below/back -->
+    <ellipse class="hole red" cx="84" cy="91" rx="3.8" ry="2.2"/>
+    <rect class="hole red" x="82" y="84" width="4" height="9"/>
+    <ellipse class="hole red" cx="166" cy="91" rx="3.8" ry="2.2"/>
+    <rect class="hole red" x="164" y="84" width="4" height="9"/>
+    <text class="tiny" x="86" y="96">back/floor wall keyholes</text>
+  </g>
+</svg>

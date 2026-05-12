@@ -1,0 +1,21 @@
+# Local secrets and generated state
+secrets/
+.env
+.env.*
+*.local.*
+
+# ESP32 build outputs
+*.bin
+*.elf
+*.map
+build/
+.pio/
+
+# ntfy runtime data
+vps/ntfy/data/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+
